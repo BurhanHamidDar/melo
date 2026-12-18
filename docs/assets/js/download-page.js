@@ -190,6 +190,11 @@
       verEls.forEach((el) => { el.textContent = `v${release.version_name}`; });
     }
 
+    if (release.version_code) {
+      const codeEls = document.querySelectorAll('.dynamic-ver-code');
+      codeEls.forEach((el) => { el.textContent = String(release.version_code); });
+    }
+
     // Real download count
     const totalDl = (rawData && rawData.total_downloads !== undefined)
       ? rawData.total_downloads
@@ -205,7 +210,7 @@
 
     if (release.sha256) {
       const shaEl = document.getElementById('spec-sha256');
-      if (shaEl) shaEl.textContent = release.sha256;
+      if (shaEl) shaEl.textContent = release.sha256.toUpperCase();
     }
 
     if (release.file_size_bytes) {
