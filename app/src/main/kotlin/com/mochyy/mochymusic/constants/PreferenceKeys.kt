@@ -199,6 +199,15 @@ enum class DownloadQuality(val title: String, val description: String) {
     LOW("Low", "The smallest files, ~50–70 kbps"),
 }
 
+// Automatically copy completed in-app downloads into public device audio storage (Music/Melo or Downloads/Melo)
+val SaveDownloadsToDeviceKey = booleanPreferencesKey("saveDownloadsToDevice")
+val DeviceSaveFolderKey = stringPreferencesKey("deviceSaveFolder")
+
+enum class DeviceSaveFolder(val displayPath: String) {
+    MUSIC("Music/Melo"),
+    DOWNLOADS("Downloads/Melo"),
+}
+
 val AudioOffload = booleanPreferencesKey("enableOffload")
 
 // where the sound goes: a plugged-in usb dac first, its own rate (or bit-perfect) on android 14+, 24-bit kept as float

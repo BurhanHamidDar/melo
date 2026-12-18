@@ -74,6 +74,8 @@ import com.mochyy.mochymusic.db.entities.PlaylistSong
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
+import com.mochyy.mochymusic.playback.DeviceSaveState
+import com.mochyy.mochymusic.playback.DeviceSaveTrack
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
@@ -83,6 +85,7 @@ import com.mochyy.mochymusic.ui.component.Material3MenuGroup
 import com.mochyy.mochymusic.ui.component.Material3MenuItemData
 import com.mochyy.mochymusic.ui.component.NewAction
 import com.mochyy.mochymusic.ui.component.NewActionGrid
+import com.mochyy.mochymusic.ui.component.SaveToDeviceTrailing
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.component.SheetDownloadCard
@@ -90,6 +93,8 @@ import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetHeader
 import com.mochyy.mochymusic.ui.component.SheetHeaderButton
 import com.mochyy.mochymusic.ui.component.SongListItem
+import com.mochyy.mochymusic.ui.component.rememberSaveToDeviceAction
+import com.mochyy.mochymusic.ui.component.saveToDeviceLabel
 import com.mochyy.mochymusic.ui.menu.songedit.SongEditSheet
 import com.mochyy.mochymusic.utils.listItemShape
 import com.mochyy.mochymusic.ui.utils.ShowMediaInfo
@@ -119,6 +124,7 @@ fun SongMenu(
     val download by remember(downloadUtil, originalSong.id) {
         downloadUtil.getDownload(originalSong.id)
     }.collectAsState(initial = null)
+    val (deviceSaveState, triggerSaveToDevice) = rememberSaveToDeviceAction(song.id)
     val coroutineScope = rememberCoroutineScope()
     val syncUtils = LocalSyncUtils.current
     val scope = rememberCoroutineScope()
@@ -343,6 +349,21 @@ fun SongMenu(
         item {
             Material3MenuGroup(
                 items = listOfNotNull(
+                    if (!song.song.isLocal) {
+                        Material3MenuItemData(
+                            title = { Text(text = saveToDeviceLabel(deviceSaveState)) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.save_to_device),
+                                    contentDescription = null,
+                                )
+                            },
+                            trailingContent = { SaveToDeviceTrailing(deviceSaveState) },
+                            onClick = if (deviceSaveState is DeviceSaveState.Saving) null else {
+                                { triggerSaveToDevice(DeviceSaveTrack.fromSong(song)) }
+                            },
+                        )
+                    } else null,
                     Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.add_to_an_playlist)) },
                         icon = {

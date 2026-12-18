@@ -8,6 +8,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,13 +42,20 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.constants.DeviceSaveFolder
+import com.mochyy.mochymusic.constants.DeviceSaveFolderKey
 import com.mochyy.mochymusic.constants.MaxSongCacheSizeKey
+import com.mochyy.mochymusic.constants.SaveDownloadsToDeviceKey
 import com.mochyy.mochymusic.playback.ExportStep
 import com.mochyy.mochymusic.playback.MoveStep
 import com.mochyy.mochymusic.playback.StoredKind
+import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.FeatureNewPill
 import com.mochyy.mochymusic.ui.component.LocalMenuState
+import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.library.showConfirm
+import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.DriveUsage
 import com.mochyy.mochymusic.viewmodels.StorageUsage
@@ -91,6 +102,11 @@ fun StorageScreen(navController: NavController, viewModel: StorageViewModel = hi
         )
         Spacer(Modifier.height(10.dp))
         ClearButtons(viewModel, downloadCount = downloads?.size ?: 0)
+
+        Spacer(Modifier.height(26.dp))
+        SectionText(stringResource(R.string.storage_device_audio_title))
+        Spacer(Modifier.height(14.dp))
+        DeviceAudioSaveCard()
 
         Spacer(Modifier.height(26.dp))
         SectionText(stringResource(R.string.storage_or))
@@ -317,5 +333,121 @@ private fun PlaceButtons(viewModel: StorageViewModel, downloadCount: Int) {
             enabled = downloadCount > 0,
             onClick = { menuState.showExportDownloadsSheet(viewModel) },
         )
+    }
+}
+
+@Composable
+private fun DeviceAudioSaveCard() {
+    val (autoSave, setAutoSave) = rememberPreference(SaveDownloadsToDeviceKey, defaultValue = false)
+    val (folder, setFolder) = rememberEnumPreference(DeviceSaveFolderKey, defaultValue = DeviceSaveFolder.MUSIC)
+
+    StorageCardColumn {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = RemoteFocus,
+                ) { setAutoSave(!autoSave) },
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(MochyGreen.copy(alpha = 0.16f)),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.save_to_device),
+                    contentDescription = null,
+                    tint = MochyGreen,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.storage_device_audio_auto_title),
+                        style = storageText(15f, FontWeight.SemiBold),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    FeatureNewPill()
+                }
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = stringResource(R.string.storage_device_audio_auto_desc),
+                    style = storageText(12f, FontWeight.Medium, StorageMuted, -0.1f),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            AppSwitch(checked = autoSave, onCheckedChange = setAutoSave)
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.storage_device_audio_folder_title),
+            style = storageText(13f, FontWeight.SemiBold, StorageMuted, -0.1f),
+        )
+        Spacer(Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DeviceFolderOptionRow(
+                title = stringResource(R.string.storage_device_audio_folder_music),
+                description = stringResource(R.string.storage_device_audio_folder_music_desc),
+                selected = folder == DeviceSaveFolder.MUSIC,
+                onClick = { setFolder(DeviceSaveFolder.MUSIC) },
+            )
+            DeviceFolderOptionRow(
+                title = stringResource(R.string.storage_device_audio_folder_downloads),
+                description = stringResource(R.string.storage_device_audio_folder_downloads_desc),
+                selected = folder == DeviceSaveFolder.DOWNLOADS,
+                onClick = { setFolder(DeviceSaveFolder.DOWNLOADS) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeviceFolderOptionRow(
+    title: String,
+    description: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.03f))
+            .border(
+                width = 1.dp,
+                color = if (selected) MochyGreen.copy(alpha = 0.65f) else Color.Transparent,
+                shape = RoundedCornerShape(16.dp),
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = RemoteFocus,
+                onClick = onClick,
+            )
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = storageText(14f, FontWeight.SemiBold, Color.White, -0.2f))
+            Spacer(Modifier.height(2.dp))
+            Text(text = description, style = storageText(11.5f, FontWeight.Medium, StorageMuted, 0f))
+        }
+        if (selected) {
+            Icon(
+                painter = painterResource(R.drawable.check),
+                contentDescription = null,
+                tint = MochyGreen,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }

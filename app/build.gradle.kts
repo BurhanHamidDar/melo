@@ -28,8 +28,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.music.melo"
         minSdk = 24
         targetSdk = 37
-        versionCode = 73
-        versionName = "8.4.1 build#1256"
+        versionCode = 74
+        versionName = "8.4.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -255,6 +255,7 @@ extensions.configure<ApplicationExtension> {
 
     lint {
         lintConfig = file("lint.xml")
+        checkReleaseBuilds = false
         warningsAsErrors = false
         abortOnError = false
         checkDependencies = false

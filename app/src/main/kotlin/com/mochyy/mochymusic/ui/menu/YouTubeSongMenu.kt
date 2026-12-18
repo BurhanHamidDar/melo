@@ -70,12 +70,17 @@ import com.mochyy.mochymusic.db.entities.SongEntity
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
+import com.mochyy.mochymusic.playback.DeviceSaveState
+import com.mochyy.mochymusic.playback.DeviceSaveTrack
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.ui.component.ListDialog
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
 import com.mochyy.mochymusic.ui.component.Material3MenuGroup
 import com.mochyy.mochymusic.ui.component.Material3MenuItemData
+import com.mochyy.mochymusic.ui.component.SaveToDeviceTrailing
+import com.mochyy.mochymusic.ui.component.rememberSaveToDeviceAction
+import com.mochyy.mochymusic.ui.component.saveToDeviceLabel
 import com.mochyy.mochymusic.ui.utils.ShowMediaInfo
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.joinByBullet
@@ -103,6 +108,7 @@ fun YouTubeSongMenu(
     val download by remember(downloadUtil, song.id) {
         downloadUtil.getDownload(song.id)
     }.collectAsState(initial = null)
+    val (deviceSaveState, triggerSaveToDevice) = rememberSaveToDeviceAction(song.id)
     val coroutineScope = rememberCoroutineScope()
     val syncUtils = LocalSyncUtils.current
     val isPinned by remember(database, song.id) { database.speedDialDao.isPinned(song.id) }.collectAsState(initial = false)
@@ -275,6 +281,19 @@ fun YouTubeSongMenu(
         item {
             Material3MenuGroup(
                 items = listOfNotNull(
+                    Material3MenuItemData(
+                        title = { Text(text = saveToDeviceLabel(deviceSaveState)) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.save_to_device),
+                                contentDescription = null,
+                            )
+                        },
+                        trailingContent = { SaveToDeviceTrailing(deviceSaveState) },
+                        onClick = if (deviceSaveState is DeviceSaveState.Saving) null else {
+                            { triggerSaveToDevice(DeviceSaveTrack.fromSongItem(song)) }
+                        },
+                    ),
                     Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.add_to_an_playlist)) },
                         icon = {

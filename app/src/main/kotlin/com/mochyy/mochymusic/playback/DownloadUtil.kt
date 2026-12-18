@@ -24,6 +24,7 @@ import com.mochyy.mochymusic.constants.DownloadQuality
 import com.mochyy.mochymusic.constants.DownloadQualityKey
 import com.mochyy.mochymusic.constants.IpVersionKey
 import com.mochyy.mochymusic.constants.OfflineModeKey
+import com.mochyy.mochymusic.constants.SaveDownloadsToDeviceKey
 import com.mochyy.mochymusic.module.TrackQuery
 import com.mochyy.mochymusic.modules.SourceModules
 import com.mochyy.mochymusic.utils.dataStore
@@ -84,6 +85,7 @@ constructor(
     @DownloadCache val downloadCache: SimpleCache,
     private val sourceModules: SourceModules,
     private val lyricsHelper: LyricsHelper,
+    val deviceAudioSaver: DeviceAudioSaver,
 ) {
     private val connectivityManager = context.getSystemService<ConnectivityManager>()!!
     private val downloadQuality by enumPreference(context, DownloadQualityKey, DownloadQuality.HIGH)
@@ -273,6 +275,9 @@ constructor(
                                     failedProviders.remove(download.request.id)
                                     downloadItags.remove(download.request.id)
                                     saveLyrics(download.request.id)
+                                    if (runCatching { context.dataStore.data.first()[SaveDownloadsToDeviceKey] == true }.getOrDefault(false)) {
+                                        deviceAudioSaver.saveSongById(download.request.id, isAutoSave = true)
+                                    }
                                 }
                                 Download.STATE_FAILED -> {
                                     database.updateDownloadedInfo(download.request.id, false, null)

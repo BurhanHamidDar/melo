@@ -68,13 +68,18 @@ import com.mochyy.mochymusic.constants.PlayVideoBackgroundKey
 import com.mochyy.mochymusic.ui.menu.songedit.SongEditSheet
 import com.mochyy.mochymusic.ui.menu.songedit.VideoPickerSheet
 import com.mochyy.mochymusic.ui.player.hasFoundVideo
+import com.mochyy.mochymusic.playback.DeviceSaveState
+import com.mochyy.mochymusic.playback.DeviceSaveTrack
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.SaveToDeviceTrailing
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
 import com.mochyy.mochymusic.ui.component.SheetDownloadCard
 import com.mochyy.mochymusic.ui.component.SheetHeaderGap
 import com.mochyy.mochymusic.ui.component.SheetIcon
+import com.mochyy.mochymusic.ui.component.rememberSaveToDeviceAction
+import com.mochyy.mochymusic.ui.component.saveToDeviceLabel
 import com.mochyy.mochymusic.ui.menu.AddToPlaylistDialog
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -115,6 +120,7 @@ fun PlayerActionMenu(
     val download by remember(downloadUtil, songId) {
         if (songId != null) downloadUtil.getDownload(songId) else flowOf(null)
     }.collectAsState(initial = null)
+    val (deviceSaveState, triggerSaveToDevice) = rememberSaveToDeviceAction(songId)
     val librarySong by remember(database, songId) { database.song(songId) }.collectAsState(initial = null)
     // only a song autoplay picked is ours to stop recommending, a song you chose yourself stays as it is
     val queue by playerConnection.queueSnapshot.collectAsState()
@@ -315,6 +321,21 @@ fun PlayerActionMenu(
                             }
                         },
                         modifier = Modifier.weight(1f),
+                    )
+                }
+
+                if (currentMetadata != null && currentMetadata?.localUri == null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    MenuRow(
+                        icon = R.drawable.save_to_device,
+                        title = saveToDeviceLabel(deviceSaveState),
+                        enabled = deviceSaveState !is DeviceSaveState.Saving,
+                        onClick = {
+                            currentMetadata?.let { metadata ->
+                                triggerSaveToDevice(DeviceSaveTrack.fromMediaMetadata(metadata))
+                            }
+                        },
+                        trailing = { SaveToDeviceTrailing(deviceSaveState) },
                     )
                 }
 
