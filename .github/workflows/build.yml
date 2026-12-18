@@ -31,13 +31,13 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install required SDK components (NDK 27 & CMake 3.22.1)
+      - name: Install required Android SDK components (NDK 27 & CMake 3.22.1)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "ndk;27.0.12077973" "cmake;3.22.1" "build-tools;36.1.0" || true
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name "sdkmanager" 2>/dev/null | sort -V | tail -n 1)
+          echo "Using sdkmanager: $SDKMANAGER (SDK: $SDK_ROOT)"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "ndk;27.0.12077973" "cmake;3.22.1" "build-tools;36.1.0"
 
       - name: Configure Gradle for Linux CI
         run: |
