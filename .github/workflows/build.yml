@@ -59,17 +59,21 @@ jobs:
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET || '98fa12c775733f44432336150efd46a4' }}" >> local.properties
           echo "DISCORD_CLIENT_ID=${{ secrets.DISCORD_CLIENT_ID || '' }}" >> local.properties
 
-      - name: Restore google-services.json
+      - name: Verify or restore google-services.json
         env:
           GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
         run: |
-          if [ -z "$GOOGLE_SERVICES_JSON_B64" ]; then
-            echo "::error::Missing secret GOOGLE_SERVICES_JSON_B64. Add base64-encoded app/google-services.json in Repo Settings -> Secrets -> Actions."
+          if [ -f "app/google-services.json" ]; then
+            echo "Using committed app/google-services.json"
+          elif [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n ' | base64 --decode > app/google-services.json
+            echo "Restored app/google-services.json from secret"
+          else
+            echo "::error::app/google-services.json not found in repo or GOOGLE_SERVICES_JSON_B64 secret."
             exit 1
           fi
-          echo "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n ' | base64 --decode > app/google-services.json
 
-      - name: Restore signing keystore
+      - name: Verify or restore signing keystore
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
@@ -77,12 +81,14 @@ jobs:
           if [ -n "$RELEASE_KEYSTORE_B64" ]; then
             mkdir -p app/keystore
             echo "$RELEASE_KEYSTORE_B64" | tr -d '\r\n ' | base64 --decode > app/keystore/release.keystore
-            echo "Restored app/keystore/release.keystore"
+            echo "Restored app/keystore/release.keystore from secret"
+          elif [ -f "app/persistent-debug.keystore" ]; then
+            echo "Using committed app/persistent-debug.keystore"
           elif [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 --decode > app/persistent-debug.keystore
-            echo "Restored app/persistent-debug.keystore"
+            echo "Restored app/persistent-debug.keystore from secret"
           else
-            echo "::error::Missing secret KEYSTORE_B64. Add base64-encoded app/persistent-debug.keystore in Repo Settings -> Secrets -> Actions so the APK matches the production signing certificate."
+            echo "::error::Signing keystore not found in repo or KEYSTORE_B64 secret."
             exit 1
           fi
 

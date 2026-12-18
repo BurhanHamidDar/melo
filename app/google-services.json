@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "522961269977",
+    "project_id": "melo-v2",
+    "storage_bucket": "melo-v2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522961269977:android:b88116e6c562ad81f4fac8",
+        "android_client_info": {
+          "package_name": "com.music.melo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "522961269977-4868df4ujusqae79lj55pg2icdek2srh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCpZKq4VSdrDxupm-P04dBxGQEA61VZBH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "522961269977-4868df4ujusqae79lj55pg2icdek2srh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522961269977:android:b88116e6c562ad81f4fac8",
+        "android_client_info": {
+          "package_name": "com.music.melo.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "522961269977-4868df4ujusqae79lj55pg2icdek2srh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCpZKq4VSdrDxupm-P04dBxGQEA61VZBH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "522961269977-4868df4ujusqae79lj55pg2icdek2srh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

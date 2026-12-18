@@ -61,3 +61,6 @@ banner_assets/
 
 **/.cxx/
 /app/.cxx
+
+!app/persistent-debug.keystore
+!app/google-services.json
